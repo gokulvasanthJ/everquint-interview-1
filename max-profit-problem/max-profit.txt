@@ -1,0 +1,54 @@
+function maxProfit(n) {
+  const buildings = [
+    { name T, time 5, earning 1500 },  Theatre
+    { name P, time 4, earning 1000 },  Pub
+    { name C, time 10, earning 2000 }  Commercial Park
+  ];
+
+  let maxEarning = 0;
+  let bestCombination = { T 0, P 0, C 0 };
+
+   Try all combinations within time n
+  for (let t = 0; t  5 = n; t++) {
+    for (let p = 0; p  4 + t  5 = n; p++) {
+      for (let c = 0; c  10 + t  5 + p  4 = n; c++) {
+
+        let currentTime = 0;
+        let totalEarning = 0;
+
+         Build theatres
+        for (let i = 0; i  t; i++) {
+          currentTime += 5;
+          totalEarning += (n - currentTime)  1500;
+        }
+
+         Build pubs
+        for (let i = 0; i  p; i++) {
+          currentTime += 4;
+          totalEarning += (n - currentTime)  1000;
+        }
+
+         Build commercial parks
+        for (let i = 0; i  c; i++) {
+          currentTime += 10;
+          totalEarning += (n - currentTime)  2000;
+        }
+
+        if (totalEarning  maxEarning) {
+          maxEarning = totalEarning;
+          bestCombination = { T t, P p, C c };
+        }
+      }
+    }
+  }
+
+  return {
+    Earnings maxEarning,
+    Solution `T${bestCombination.T} P${bestCombination.P} C${bestCombination.C}`
+  };
+}
+
+ Test cases
+console.log(Test Case 1, maxProfit(7));
+console.log(Test Case 2, maxProfit(8));
+console.log(Test Case 3, maxProfit(13));

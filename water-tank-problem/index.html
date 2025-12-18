@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Water Tank Problem</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f5f5f5;
+      padding: 20px;
+    }
+
+    h1 {
+      text-align: center;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: auto;
+      background: #fff;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+
+    input {
+      width: 100%;
+      padding: 10px;
+      margin-bottom: 10px;
+      font-size: 16px;
+    }
+
+    button {
+      padding: 10px 20px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .result {
+      margin-top: 15px;
+      font-weight: bold;
+    }
+
+    table {
+      border-collapse: collapse;
+      margin-top: 20px;
+    }
+
+    td {
+      width: 40px;
+      height: 40px;
+      border: 1px solid #ccc;
+      text-align: center;
+    }
+
+    .block {
+      background-color: yellow;
+    }
+
+    .water {
+      background-color: deepskyblue;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Water Tank Problem</h1>
+
+    <p>Enter block heights (comma separated):</p>
+    <input type="text" id="input" value="0,4,0,0,0,6,0,6,4,0" />
+    <button onclick="solve()">Calculate Water</button>
+
+    <div class="result" id="output"></div>
+    <div id="visual"></div>
+  </div>
+
+  <script>
+    function solve() {
+      const arr = document.getElementById("input").value
+        .split(',')
+        .map(Number);
+
+      if (arr.some(isNaN) || arr.some(v => v < 0)) {
+        document.getElementById("output").innerText = "Invalid input";
+        return;
+      }
+
+      const n = arr.length;
+      const leftMax = new Array(n).fill(0);
+      const rightMax = new Array(n).fill(0);
+
+      leftMax[0] = arr[0];
+      for (let i = 1; i < n; i++) {
+        leftMax[i] = Math.max(leftMax[i - 1], arr[i]);
+      }
+
+      rightMax[n - 1] = arr[n - 1];
+      for (let i = n - 2; i >= 0; i--) {
+        rightMax[i] = Math.max(rightMax[i + 1], arr[i]);
+      }
+
+      let water = new Array(n).fill(0);
+      let total = 0;
+
+      for (let i = 0; i < n; i++) {
+        water[i] = Math.max(0, Math.min(leftMax[i], rightMax[i]) - arr[i]);
+        total += water[i];
+      }
+
+      document.getElementById("output").innerText = "Output: " + total + " Units";
+
+      drawTable(arr, water);
+    }
+
+    function drawTable(blocks, water) {
+      const maxHeight = Math.max(...blocks.map((b, i) => b + water[i]));
+      let table = '<table>';
+
+      for (let h = maxHeight; h > 0; h--) {
+        table += '<tr>';
+        for (let i = 0; i < blocks.length; i++) {
+          if (blocks[i] >= h) {
+            table += '<td class="block"></td>';
+          } else if (blocks[i] + water[i] >= h) {
+            table += '<td class="water"></td>';
+          } else {
+            table += '<td></td>';
+          }
+        }
+        table += '</tr>';
+      }
+
+      table += '</table>';
+      document.getElementById("visual").innerHTML = table;
+    }
+
+    solve();
+  </script>
+</body>
+</html>
