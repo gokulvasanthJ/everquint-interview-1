@@ -1,140 +1,333 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <title>Water Tank Problem</title>
-  <style>
-    body {
-      font-family: Arial, sans-serif;
-      background: #f5f5f5;
-      padding: 20px;
-    }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Water Tank Problem</title>
 
-    h1 {
-      text-align: center;
-    }
-
-    .container {
-      max-width: 900px;
-      margin: auto;
-      background: #fff;
-      padding: 20px;
-      border-radius: 8px;
-      box-shadow: 0 0 10px rgba(0,0,0,0.1);
-    }
-
-    input {
-      width: 100%;
-      padding: 10px;
-      margin-bottom: 10px;
-      font-size: 16px;
-    }
-
-    button {
-      padding: 10px 20px;
-      font-size: 16px;
-      cursor: pointer;
-    }
-
-    .result {
-      margin-top: 15px;
-      font-weight: bold;
-    }
-
-    table {
-      border-collapse: collapse;
-      margin-top: 20px;
-    }
-
-    td {
-      width: 40px;
-      height: 40px;
-      border: 1px solid #ccc;
-      text-align: center;
-    }
-
-    .block {
-      background-color: yellow;
-    }
-
-    .water {
-      background-color: deepskyblue;
-    }
-  </style>
-</head>
-<body>
-  <div class="container">
-    <h1>Water Tank Problem</h1>
-
-    <p>Enter block heights (comma separated):</p>
-    <input type="text" id="input" value="0,4,0,0,0,6,0,6,4,0" />
-    <button onclick="solve()">Calculate Water</button>
-
-    <div class="result" id="output"></div>
-    <div id="visual"></div>
-  </div>
-
-  <script>
-    function solve() {
-      const arr = document.getElementById("input").value
-        .split(',')
-        .map(Number);
-
-      if (arr.some(isNaN) || arr.some(v => v < 0)) {
-        document.getElementById("output").innerText = "Invalid input";
-        return;
-      }
-
-      const n = arr.length;
-      const leftMax = new Array(n).fill(0);
-      const rightMax = new Array(n).fill(0);
-
-      leftMax[0] = arr[0];
-      for (let i = 1; i < n; i++) {
-        leftMax[i] = Math.max(leftMax[i - 1], arr[i]);
-      }
-
-      rightMax[n - 1] = arr[n - 1];
-      for (let i = n - 2; i >= 0; i--) {
-        rightMax[i] = Math.max(rightMax[i + 1], arr[i]);
-      }
-
-      let water = new Array(n).fill(0);
-      let total = 0;
-
-      for (let i = 0; i < n; i++) {
-        water[i] = Math.max(0, Math.min(leftMax[i], rightMax[i]) - arr[i]);
-        total += water[i];
-      }
-
-      document.getElementById("output").innerText = "Output: " + total + " Units";
-
-      drawTable(arr, water);
-    }
-
-    function drawTable(blocks, water) {
-      const maxHeight = Math.max(...blocks.map((b, i) => b + water[i]));
-      let table = '<table>';
-
-      for (let h = maxHeight; h > 0; h--) {
-        table += '<tr>';
-        for (let i = 0; i < blocks.length; i++) {
-          if (blocks[i] >= h) {
-            table += '<td class="block"></td>';
-          } else if (blocks[i] + water[i] >= h) {
-            table += '<td class="water"></td>';
-          } else {
-            table += '<td></td>';
-          }
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
         }
-        table += '</tr>';
-      }
 
-      table += '</table>';
-      document.getElementById("visual").innerHTML = table;
-    }
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            padding: 30px 15px;
+            color: #222;
+        }
 
-    solve();
-  </script>
+        .container {
+            max-width: 950px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .description {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 16px;
+            margin-bottom: 15px;
+        }
+
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        button:hover {
+            background: #0056b3;
+        }
+
+        .result {
+            margin-top: 25px;
+            padding: 15px;
+            background: #eaf5ff;
+            border-radius: 5px;
+            text-align: center;
+        }
+
+        .result h2 {
+            color: #007bff;
+            margin-bottom: 5px;
+        }
+
+        .chart-container {
+            margin-top: 30px;
+            overflow-x: auto;
+        }
+
+        svg {
+            display: block;
+            width: 100%;
+            min-width: 500px;
+        }
+
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            margin-top: 20px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .color-box {
+            width: 16px;
+            height: 16px;
+        }
+
+        .block-color {
+            background: #ffff00;
+        }
+
+        .water-color {
+            background: #03a9e8;
+        }
+
+        .error {
+            color: red;
+            margin-top: 10px;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px 12px;
+            }
+
+            h1 {
+                font-size: 23px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h1>Water Tank Problem</h1>
+
+        <p class="description">
+            Calculate how much water can be stored between the blocks.
+        </p>
+
+        <label for="heights">Enter Block Heights:</label>
+
+        <input
+            type="text"
+            id="heights"
+            value="0,4,0,0,0,6,0,6,4,0"
+            placeholder="Example: 0,4,0,0,0,6,0,6,4,0"
+        >
+
+        <button onclick="calculateWater()">Calculate Water</button>
+
+        <p class="error" id="error"></p>
+
+        <div class="result" id="result" style="display: none;">
+            <h2 id="totalWater">0 Units</h2>
+            <p>Total Water Stored</p>
+        </div>
+
+        <div class="chart-container">
+            <svg id="tankChart"></svg>
+        </div>
+
+        <div class="legend">
+            <div class="legend-item">
+                <div class="color-box block-color"></div>
+                <span>Blocks</span>
+            </div>
+
+            <div class="legend-item">
+                <div class="color-box water-color"></div>
+                <span>Water</span>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+
+        function calculateWater() {
+
+            const input = document.getElementById("heights").value;
+            const error = document.getElementById("error");
+
+            error.textContent = "";
+
+            const heights = input.split(",").map(value => value.trim());
+
+            if (
+                heights.length < 3 ||
+                heights.some(value => value === "" || !/^\d+$/.test(value))
+            ) {
+                error.textContent = "Please enter at least 3 valid non-negative integers.";
+                return;
+            }
+
+            const blocks = heights.map(Number);
+
+            // Find the maximum height on the left and right sides.
+
+            const n = blocks.length;
+
+            const leftMax = [];
+            const rightMax = [];
+            const water = [];
+
+            leftMax[0] = blocks[0];
+
+            for (let i = 1; i < n; i++) {
+                leftMax[i] = Math.max(leftMax[i - 1], blocks[i]);
+            }
+
+            rightMax[n - 1] = blocks[n - 1];
+
+            for (let i = n - 2; i >= 0; i--) {
+                rightMax[i] = Math.max(rightMax[i + 1], blocks[i]);
+            }
+
+            // Calculate the water stored at each position.
+
+            let totalWater = 0;
+
+            for (let i = 0; i < n; i++) {
+
+                water[i] = Math.max(
+                    0,
+                    Math.min(leftMax[i], rightMax[i]) - blocks[i]
+                );
+
+                totalWater += water[i];
+            }
+
+            document.getElementById("totalWater").textContent =
+                totalWater + " Units";
+
+            document.getElementById("result").style.display = "block";
+
+            drawTank(blocks, water);
+
+        }
+
+
+        function drawTank(blocks, water) {
+
+            const svg = document.getElementById("tankChart");
+
+            const maxHeight = Math.max(...blocks.map((height, i) =>
+                height + water[i]
+            ), 1);
+
+            const cellWidth = 48;
+            const cellHeight = 30;
+            const padding = 15;
+
+            const width = blocks.length * cellWidth + padding * 2;
+            const height = maxHeight * cellHeight + 45;
+
+            svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+            svg.innerHTML = "";
+
+            // Draw the grid.
+
+            for (let i = 0; i < blocks.length; i++) {
+
+                for (let j = 0; j < maxHeight; j++) {
+
+                    const x = padding + i * cellWidth;
+                    const y = padding + (maxHeight - 1 - j) * cellHeight;
+
+                    const isBlock = j < blocks[i];
+                    const isWater = j >= blocks[i] &&
+                                    j < blocks[i] + water[i];
+
+                    const rect = document.createElementNS(
+                        "http://www.w3.org/2000/svg",
+                        "rect"
+                    );
+
+                    rect.setAttribute("x", x);
+                    rect.setAttribute("y", y);
+                    rect.setAttribute("width", cellWidth);
+                    rect.setAttribute("height", cellHeight);
+
+                    if (isBlock) {
+                        rect.setAttribute("fill", "#ffff00");
+                    } else if (isWater) {
+                        rect.setAttribute("fill", "#03a9e8");
+                    } else {
+                        rect.setAttribute("fill", "white");
+                    }
+
+                    rect.setAttribute("stroke", "#222");
+                    rect.setAttribute("stroke-width", "0.8");
+
+                    svg.appendChild(rect);
+                }
+            }
+
+            // Display the input heights below the chart.
+
+            for (let i = 0; i < blocks.length; i++) {
+
+                const text = document.createElementNS(
+                    "http://www.w3.org/2000/svg",
+                    "text"
+                );
+
+                text.setAttribute("x", padding + i * cellWidth + cellWidth / 2);
+                text.setAttribute("y", height - 8);
+                text.setAttribute("text-anchor", "middle");
+                text.setAttribute("font-size", "13");
+                text.textContent = blocks[i];
+
+                svg.appendChild(text);
+            }
+
+        }
+
+        // Display the default example when the page loads.
+
+        calculateWater();
+
+    </script>
+
 </body>
 </html>
